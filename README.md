@@ -22,6 +22,8 @@ reading ready for the **Energy dashboard**. No MQTT or add-on required.
 | Energy Import | kWh | ✅ Grid consumption (`total_increasing`) |
 | Energy Export | kWh | ✅ Return to grid (net metering) |
 | Consumption Yesterday | kWh | |
+| Import (Last Interval) | kWh | usage since the previous poll |
+| Export (Last Interval) | kWh | export since the previous poll |
 | Balance | INR | prepaid |
 | Estimated Days Remaining | d | prepaid |
 | Voltage / Current | V / A | |
@@ -55,6 +57,19 @@ Graphs populate over an hour or two and count from when you add them.
 **Settings → Devices & Services → BESCOM Smart Meter → Configure.** Smart-meter
 data updates slowly on BESCOM's side, so there's little benefit below a few
 minutes.
+
+## Usage over time (per-interval, daily, monthly)
+
+- **Import/Export (Last Interval)** sensors give the usage between each poll
+  (e.g. every 5 minutes), computed from the cumulative readings. Home Assistant's
+  recorder logs their history automatically — view it in the entity's History,
+  or chart it with the History / Statistics cards.
+- For **daily / weekly / monthly** totals, add a **Utility Meter** helper
+  (*Settings → Devices & Services → Helpers → Create Helper → Utility Meter*),
+  source = `sensor.bescom_meter_<kno>_energy_import`, and pick the cycle. It
+  resets each period and is stored across restarts.
+- The **Energy dashboard** already derives per-hour/day consumption from the
+  `Energy Import` total on its own — you don't need extra sensors for it.
 
 ## How it works
 

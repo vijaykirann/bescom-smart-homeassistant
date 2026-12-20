@@ -51,6 +51,20 @@ SENSORS: list[dict] = [
         "device_class": "energy", "state_class": "total",
         "icon": "mdi:lightning-bolt",
     },
+    # --- Per-poll usage (computed from the deltas between polls) ----------- #
+    # source "derived": not read from a payload; filled in by the coordinator.
+    {
+        "key": "energy_import_interval", "name": "Import (Last Interval)",
+        "source": "derived", "field": "energy_import_interval", "unit": "kWh",
+        "device_class": "energy", "state_class": "measurement",
+        "icon": "mdi:flash",
+    },
+    {
+        "key": "energy_export_interval", "name": "Export (Last Interval)",
+        "source": "derived", "field": "energy_export_interval", "unit": "kWh",
+        "device_class": "energy", "state_class": "measurement",
+        "icon": "mdi:flash-outline",
+    },
     # --- Prepaid ----------------------------------------------------------- #
     {
         "key": "balance", "name": "Balance", "source": "dashboard",

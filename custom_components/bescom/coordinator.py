@@ -27,6 +27,9 @@ def _compute_values(sources: dict) -> dict:
     """Turn the merged source payloads into {sensor_key: value}."""
     values: dict = {}
     for sensor in SENSORS:
+        if sensor["source"] == "derived":
+            # Filled in later from the deltas between polls.
+            continue
         value = sources.get(sensor["source"], {}).get(sensor["field"])
         if (value is None or value == "") and sensor.get("alt"):
             asrc, afield = sensor["alt"]
@@ -61,6 +64,27 @@ class BescomCoordinator(DataUpdateCoordinator[dict]):
         self.api = api
         self.entry = entry
         self.knos: list[str] = []
+        # Last cumulative reading per KNO, for per-interval deltas.
+        self._prev: dict[str, dict[str, float]] = {}
+
+    def _add_interval_usage(self, kno: str, values: dict) -> None:
+        """Add per-poll usage (delta of the cumulative kWh since last poll)."""
+        prev = self._prev.setdefault(kno, {})
+        for total_key, interval_key in (
+            ("energy_import", "energy_import_interval"),
+            ("energy_export", "energy_export_interval"),
+        ):
+            cur = values.get(total_key)
+            if not isinstance(cur, (int, float)):
+                continue
+            last = prev.get(total_key)
+            if last is None:
+                # First poll: no baseline yet, report 0 so the entity exists.
+                values[interval_key] = 0.0
+            elif cur >= last:
+                values[interval_key] = round(cur - last, 3)
+            # cur < last means a meter reset/rollover -> skip this interval.
+            prev[total_key] = cur
 
     async def _async_update_data(self) -> dict:
         def _refresh() -> dict:
@@ -70,7 +94,9 @@ class BescomCoordinator(DataUpdateCoordinator[dict]):
                 self.knos = self.api.resolve_knos(self.entry.data.get(CONF_KNO))
             result: dict = {}
             for kno in self.knos:
-                result[kno] = _compute_values(self.api.fetch_kno(kno))
+                values = _compute_values(self.api.fetch_kno(kno))
+                self._add_interval_usage(kno, values)
+                result[kno] = values
             return result
 
         try:
