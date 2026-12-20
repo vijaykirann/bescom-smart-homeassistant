@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "BESCOM Smart Meter",
+        "description": "Sign in with your BESCOM app credentials. Your password is stored only in Home Assistant and sent only to BESCOM.",
+        "data": {
+          "username": "Username (registered mobile number)",
+          "password": "Password",
+          "kno": "Consumer number (KNO) - optional, leave blank to use your account's"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Login failed - check your username and password.",
+      "cannot_connect": "Could not reach the BESCOM server. Try again."
+    },
+    "abort": {
+      "already_configured": "This BESCOM account is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "BESCOM options",
+        "data": {
+          "scan_minutes": "Poll interval (minutes)"
+        }
+      }
+    }
+  }
+}
